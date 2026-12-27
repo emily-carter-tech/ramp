@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">RAMP</string>
+    <string name="open_file">打开文件</string>
+    <string name="no_media">选择一个视频或音频文件</string>
+    <string name="playback_failed">播放失败</string>
+    <string name="play_pause">播放/暂停</string>
+    <string name="rewind">后退 10 秒</string>
+    <string name="fast_forward">前进 10 秒</string>
+</resources>

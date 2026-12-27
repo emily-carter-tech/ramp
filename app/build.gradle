@@ -1,0 +1,72 @@
+plugins {
+    id 'com.android.application'
+    id 'org.jetbrains.kotlin.android'
+}
+
+// Debug signing key. `scripts/build-apk.sh` and the GitHub Actions workflow
+// generate `debug.keystore` with keytool when it is missing; if it is absent
+// the build falls back to AGP's default debug keystore (~/.android/debug.keystore)
+// instead of failing with "Keystore file not found".
+def debugKeystore = file(System.getenv("RAMP_KEYSTORE") ?: "${rootProject.projectDir}/debug.keystore")
+def hasDebugKeystore = debugKeystore.exists()
+
+android {
+    namespace 'com.alma.ramp'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId "com.alma.ramp"
+        minSdk 24
+        targetSdk 34
+        versionCode 1
+        versionName "0.1.0"
+        ndk { abiFilters 'arm64-v8a' }
+    }
+
+    signingConfigs {
+        if (hasDebugKeystore) {
+            debug {
+                storeFile debugKeystore
+                storePassword "android"
+                keyAlias "androiddebugkey"
+                keyPassword "android"
+            }
+        }
+    }
+
+    buildTypes {
+        debug {
+            if (hasDebugKeystore) {
+                signingConfig signingConfigs.debug
+            }
+        }
+        release {
+            if (hasDebugKeystore) {
+                signingConfig signingConfigs.debug
+            }
+            minifyEnabled false
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    kotlinOptions {
+        jvmTarget = '17'
+    }
+
+    packagingOptions {
+        // Legacy packaging (extractNativeLibs=true) so native libs are
+        // unpacked at install time. AGP 8.2 only 4KB-aligns uncompressed
+        // jniLibs, which crashes 16KB-page devices (Android 15+) at dlopen.
+        jniLibs { useLegacyPackaging = true }
+    }
+}
+
+dependencies {
+    implementation 'androidx.appcompat:appcompat:1.7.0'
+    implementation 'androidx.activity:activity-ktx:1.9.3'
+    implementation 'com.google.android.material:material:1.12.0'
+}

@@ -1,0 +1,9 @@
+# Linker search path for the prebuilt libmpv + ffmpeg shipped in jniLibs
+# (populated by scripts/fetch-mpv.sh before scripts/build-native.sh runs).
+# `-l mpv` covers libmpv-sys; jni-bridge additionally links `-lavcodec` via
+# #[link(name = "avcodec")] for av_jni_set_java_vm / av_jni_set_android_app_ctx.
+[target.aarch64-linux-android]
+rustflags = [
+  "-L", "app/src/main/jniLibs/arm64-v8a",
+  "-l", "mpv",
+]

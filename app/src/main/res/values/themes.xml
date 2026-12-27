@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!--
+      MaterialButton (activity_main.xml) calls ThemeEnforcement.checkMaterialTheme()
+      in its constructor and throws IllegalArgumentException under an AppCompat
+      theme, which crashed the app inside setContentView() on launch. The app
+      theme must therefore be a MaterialComponents theme (not Theme.AppCompat.*).
+      Colors keep the black background + orange accent look.
+    -->
+    <style name="Theme.Ramp" parent="Theme.MaterialComponents.DayNight.NoActionBar">
+        <item name="android:windowBackground">#000000</item>
+        <item name="android:statusBarColor">#000000</item>
+        <item name="android:navigationBarColor">#000000</item>
+        <item name="android:windowLightStatusBar">false</item>
+
+        <!-- AppCompat/Material color attributes used by MaterialButton, dialogs, etc. -->
+        <item name="colorPrimary">#1F1F1F</item>
+        <item name="colorPrimaryVariant">#1F1F1F</item>
+        <item name="colorOnPrimary">#FFFFFF</item>
+        <item name="colorSecondary">#FF6F00</item>
+        <item name="colorSecondaryVariant">#FF6F00</item>
+        <item name="colorOnSecondary">#000000</item>
+        <item name="colorAccent">#FF6F00</item>
+        <item name="colorSurface">#121212</item>
+        <item name="colorOnSurface">#FFFFFF</item>
+        <item name="android:textColorPrimary">#FFFFFF</item>
+        <item name="android:textColorSecondary">#CCFFFFFF</item>
+
+        <!-- Platform attributes kept for consumers that read the android: namespace. -->
+        <item name="android:colorPrimary">#1F1F1F</item>
+        <item name="android:colorPrimaryDark">#000000</item>
+        <item name="android:colorAccent">#FF6F00</item>
+    </style>
+</resources>

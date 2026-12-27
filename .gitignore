@@ -1,0 +1,22 @@
+# Rust
+target/
+**/target/
+# Android
+app/build/
+build/
+.gradle/
+*.iml
+local.properties
+*.apk
+*.aab
+*.keystore
+*.jks
+# IDE / OS
+.idea/
+.vscode/
+.DS_Store
+# Our intermediates
+app/src/main/jniLibs/
+tmp/
+*.log
+.cargo-lock
