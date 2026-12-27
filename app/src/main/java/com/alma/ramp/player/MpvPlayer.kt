@@ -198,7 +198,7 @@ class MpvPlayer private constructor() {
      */
     fun release(onReleased: (() -> Unit)? = null) {
         if (!released.compareAndSet(false, true)) {
-            onReleased?.let { mainHandler.post(it) }
+            if (onReleased != null) mainHandler.post { onReleased() }
             return
         }
         listener = null
@@ -210,11 +210,11 @@ class MpvPlayer private constructor() {
                 } catch (t: Throwable) {
                     Log.w(TAG, "destroy failed", t)
                 } finally {
-                    onReleased?.let { mainHandler.post(it) }
+                    if (onReleased != null) mainHandler.post { onReleased() }
                 }
             }
         } catch (_: RejectedExecutionException) {
-            onReleased?.let { mainHandler.post(it) }
+            if (onReleased != null) mainHandler.post { onReleased() }
         }
         executor.shutdown()
         synchronized(Companion) {
@@ -242,33 +242,33 @@ class MpvPlayer private constructor() {
     }
 
     private fun startPump() {
-        submit(object : Runnable {
-            override fun run() {
-                if (released.get()) return
-                try {
-                    MpvJni.nativePollEvents(eventSink)
-                    val pos = MpvJni.nativeTimePos()
-                    val dur = MpvJni.nativeDuration()
-                    val paused = MpvJni.nativeIsPaused()
-                    if (tickCount.incrementAndGet() <= 5) {
-                        Diagnostics.stage("pump tick ok pos=$pos dur=$dur paused=$paused")
-                    }
-                    mainHandler.post {
-                        listener?.onStateChanged(PlaybackState(pos, dur, paused))
-                    }
-                } catch (t: Throwable) {
-                    // Do not spam the stages log at 5 Hz if the engine is not
-                    // initialized yet.
-                    if (failureCount.incrementAndGet() <= 5) {
-                        Diagnostics.stage("pump tick FAILED: $t")
-                        Log.w(TAG, "pump tick failed", t)
-                    }
-                }
-                if (!released.get()) {
-                    mainHandler.postDelayed({ submit(this) }, POLL_INTERVAL_MS)
-                }
+        submit { pumpTick() }
+    }
+
+    private fun pumpTick() {
+        if (released.get()) return
+        try {
+            MpvJni.nativePollEvents(eventSink)
+            val pos = MpvJni.nativeTimePos()
+            val dur = MpvJni.nativeDuration()
+            val paused = MpvJni.nativeIsPaused()
+            if (tickCount.incrementAndGet() <= 5) {
+                Diagnostics.stage("pump tick ok pos=$pos dur=$dur paused=$paused")
             }
-        })
+            mainHandler.post {
+                listener?.onStateChanged(PlaybackState(pos, dur, paused))
+            }
+        } catch (t: Throwable) {
+            // Do not spam the stages log at 5 Hz if the engine is not
+            // initialized yet.
+            if (failureCount.incrementAndGet() <= 5) {
+                Diagnostics.stage("pump tick FAILED: $t")
+                Log.w(TAG, "pump tick failed", t)
+            }
+        }
+        if (!released.get()) {
+            mainHandler.postDelayed({ submit { pumpTick() } }, POLL_INTERVAL_MS)
+        }
     }
 
     /** Executor thread that never kills the process on an uncaught exception. */
